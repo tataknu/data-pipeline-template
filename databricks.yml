@@ -1,0 +1,52 @@
+# Databricks Asset Bundle configuration
+# See: https://docs.databricks.com/dev-tools/bundles/index.html
+
+bundle:
+  name: scy-data-pipeline
+
+# Include environment-specific configurations
+include:
+  - ./config/*.yml
+
+workspace:
+  root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}
+
+resources:
+  jobs:
+    # Example ingestion job
+    data_ingestion:
+      name: "[${bundle.target}] Data Ingestion"
+      tasks:
+        - task_key: ingest_data
+          notebook_task:
+            notebook_path: ./src/notebooks/ingest_data.py
+          existing_cluster_id: ${var.cluster_id}
+
+    # Example transformation job
+    data_transformation:
+      name: "[${bundle.target}] Data Transformation"
+      tasks:
+        - task_key: transform_data
+          notebook_task:
+            notebook_path: ./src/notebooks/transform_data.py
+          existing_cluster_id: ${var.cluster_id}
+          depends_on:
+            - task_key: ingest_data
+
+  pipelines:
+    # Example DLT pipeline
+    bronze_to_silver:
+      name: "[${bundle.target}] Bronze to Silver"
+      target: silver_${bundle.target}
+      libraries:
+        - notebook:
+            path: ./src/pipelines/bronze_to_silver.py
+      configuration:
+        bundle.target: ${bundle.target}
+      development: true
+      continuous: false
+
+variables:
+  cluster_id:
+    description: "Databricks cluster ID to use for jobs"
+    default: ""

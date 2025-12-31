@@ -1,0 +1,9 @@
+# Development environment configuration
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: ${var.databricks_host}
+    variables:
+      cluster_id: ${var.dev_cluster_id}
